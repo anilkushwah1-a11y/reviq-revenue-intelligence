@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevIQ data model</title>
+<meta name="claude:search" content="An interactive map of the RevIQ revenue intelligence data model: a star schema of pipeline snapshot, bookings, forecast and target fact tables around shared date and sales hierarchy dimensions. Click any table in the diagram to see its grain, keys, joins and columns. Also shows the build flow, hierarchy levels, which measures can be added up, and validation coverage. Also known as an ER diagram or schema explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--muted:light-dark(#4a5a62,#a6b7bf);
+--red:light-dark(#e3120b,#ff6a5f);--slate:#2e6f8e;--panel:light-dark(#e3ecf0,#1b2a32);--rule:light-dark(#c9d6dc,#2c3f49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 12px;margin-bottom:18px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:8px}
+.lede{font-size:17px;color:var(--muted);max-width:68ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:26px}
+.figs div{padding:14px 16px 14px 0}
+.figs b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:30px;font-weight:600;line-height:1.1}
+.figs span{font-size:14px;color:var(--muted)}
+.figs .ok b{color:var(--red)}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;margin-top:28px;align-items:start}
+@media(max-width:980px){.explore{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.scroll{overflow-x:auto}svg.er{width:100%;min-width:760px;height:auto;display:block}
+svg.er .edge{stroke:var(--muted);stroke-width:1.2;fill:none;opacity:.35}
+svg.er .edge.on{stroke:var(--red);stroke-width:2.2;opacity:1}
+svg.er .elab{font-size:12px;fill:var(--red);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;display:none}
+svg.er .elab.on{display:block}
+svg.er .node{cursor:pointer}
+svg.er .node rect{stroke:transparent;stroke-width:3}
+svg.er .node.fact rect{fill:var(--slate)}
+svg.er .node.dim rect{fill:var(--panel)}
+svg.er .node.bridge rect{fill:var(--bg);stroke:var(--muted);stroke-dasharray:5 4;stroke-width:1.5}
+svg.er .node text{font-size:15px;font-weight:600;fill:var(--ink)}
+svg.er .node text.sub{font-size:12.5px;font-weight:400;fill:var(--muted)}
+svg.er .node.fact text{fill:#fff}
+svg.er .node.fact text.sub{fill:#d6e8f0}
+svg.er .node.sel rect{stroke:var(--red);stroke-dasharray:none;stroke-width:3.5}
+svg.er .node:focus{outline:none}
+svg.er .node:focus-visible rect{stroke:var(--red);stroke-dasharray:3 3}
+svg.er .zone{font-size:13px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+aside{border-top:3px solid var(--red);padding-top:14px}
+aside h3{font-family:"Source Serif 4",Georgia,serif;font-size:26px;margin:0;overflow-wrap:anywhere;line-height:1.1}
+aside .kind{color:var(--muted);font-size:14px;margin:4px 0 10px}
+aside dl{margin:12px 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;font-size:15px}
+aside dt{color:var(--muted)}aside dd{margin:0}
+aside h4{font-size:14px;font-weight:600;margin:18px 0 6px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.joins{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.joins button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;background:var(--panel);font-size:14px;min-height:44px;box-sizing:border-box;align-items:center}
+.joins button:hover{outline:2px solid var(--slate)}
+.joins button:focus-visible{outline:2px solid var(--red)}
+.joins code{font-size:13px;color:var(--muted)}
+.cols{list-style:none;padding:0;margin:0;font-size:14px;max-height:420px;overflow:auto}
+.cols li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.cols li.k{font-weight:600}.cols li.k::after{content:"key";color:var(--red);font-size:12px;margin-left:auto;order:2}
+.cols span{color:var(--muted);font-size:13px;order:3;flex:none}
+.cols li>b{font-weight:inherit;overflow-wrap:anywhere}
+select{font:16px Inter,system-ui,sans-serif;padding:10px;min-height:44px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--rule);margin-bottom:12px}
+.pick{display:none}@media(max-width:980px){.pick{display:block}}
+.panel{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin-top:22px}
+.steps div{padding:16px 18px 18px;border-left:1px solid var(--rule)}
+.steps div:first-child{border-left:0;padding-left:0}
+.steps h3{font-size:17px;margin:0 0 6px}
+.steps p{margin:0;font-size:15px;color:var(--muted)}
+.steps b{color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px}
+.bars{display:grid;gap:8px;margin-top:18px}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px}
+.bar .t{background:var(--rule);height:22px}
+.bar .t i{display:block;height:100%;background:var(--slate)}
+.bar.hl .t i{background:var(--red)}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+.note{font-size:15px;color:var(--muted);margin-top:14px}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--muted)}
+td.no{color:var(--red);font-weight:600}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;margin-top:16px}
+.views div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.views code{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.views p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="tab">RevIQ data model</span>
+<h1>Five fact tables share one calendar and one 202-node sales hierarchy</h1>
+<p class="lede">Pipeline snapshots, bookings, forecasts and targets all join through the same date, quarter and hierarchy tables, so every number reconciles. Click a table to see its grain, keys, joins and columns.</p>
+<div class="figs" id="figs"></div>
+
+<div class="explore">
+<figure>
+<div class="scroll"><svg class="er" id="er" viewBox="0 0 1240 640" role="img" aria-label="Star schema: pipeline, movement and outcome facts on the left join opportunity, account, stage and currency dimensions; forecast and target facts on the right; all join the calendar tables along the top and the sales hierarchy in the middle."></svg></div>
+<figcaption>Blue boxes are facts, grey boxes are dimensions, the dashed box is the hierarchy bridge. Red lines show the selected table's join columns.</figcaption>
+</figure>
+<aside>
+<label class="pick" for="pick">Table</label>
+<select class="pick" id="pick"></select>
+<div id="detail"></div>
+</aside>
+</div>
+</div></header>
+
+<section class="band panel"><div class="wrap">
+<h2>The model is rebuilt from the source files in about 10 seconds</h2>
+<p class="lede">Source files are read, never changed. Each build drops and recreates the database, then fails if any error-level check breaks.</p>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Rollups go through six hierarchy levels</h2>
+<p class="lede">Every fact joins at rep or node level, and the bridge table rolls it up to any ancestor.</p>
+<div class="bars" id="levels"></div>
+<p class="note">The 27 manager nodes cover 23 source IDs. MGR-UNI-01 to 03 were shared by teams in three countries and are now MGR-USA, MGR-GBR and MGR-UAE.</p>
+</div>
+<div>
+<h2>73 checks guard every build</h2>
+<p class="lede">All 73 passed on the latest build. Key and reconciliation checks fail the build. Baseline checks only warn, because they compare against the audited data.</p>
+<div class="bars" id="checks"></div>
+</div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+<h2>Only some numbers can be added up</h2>
+<p class="lede">This is where double counting comes from. Summing pipeline across snapshots gives $14.38B, against $379.0M of real bookings.</p>
+<table class="stack">
+<thead><tr><th>Measure</th><th>Table</th><th>Add across nodes</th><th>Add across time</th></tr></thead>
+<tbody id="add"></tbody>
+</table>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Twelve governed views sit on top</h2>
+<p class="lede">Dashboards and the AI layer should query these views, not the raw tables. Each view already applies the rules above.</p>
+<div class="views" id="views"></div>
+</div></section>
+
+<footer class="band panel"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const D = {"tables":{"bridge_hierarchy":{"rows":1118,"cols":[["ancestor_key","varchar"],["descendant_key","varchar"],["depth","bigint"],["ancestor_level","varchar"],["descendant_level","varchar"]]},"dim_account":{"rows":2354,"cols":[["account_id","varchar"],["account_name","varchar"],["industry","varchar"],["customer_segment","varchar"],["country","varchar"],["region","varchar"],["geo","varchar"],["owner_rep_hierarchy_key","varchar"],["has_existing_customer_opportunity","boolean"],["opportunity_count","bigint"]]},"dim_currency":{"rows":10,"cols":[["currency","varchar"],["rate_to_usd","double"],["countries","varchar"]]},"dim_date":{"rows":2557,"cols":[["date","date"],["date_key","bigint"],["year","integer"],["fiscal_year","integer"],["quarter_num","integer"],["fiscal_quarter","varchar"],["quarter_start_date","date"],["quarter_end_date","date"],["month_num","integer"],["month_name","varchar"],["year_month","varchar"],["day_of_week","varchar"],["week_start_date","date"],["day_of_quarter","bigint"],["days_to_quarter_end","bigint"],["is_snapshot_date","boolean"],["is_after_data_as_of","boolean"]]},"dim_fiscal_quarter":{"rows":28,"cols":[["fiscal_quarter","varchar"],["fiscal_year","integer"],["quarter_num","integer"],["quarter_start_date","date"],["quarter_end_date","date"],["quarter_index","integer"],["is_in_snapshot_window","boolean"],["is_bookings_complete","boolean"],["quarter_status","varchar"],["has_target","boolean"],["has_forecast","boolean"],["snapshot_count","bigint"]]},"dim_opportunity":{"rows":20334,"cols":[["opportunity_id","varchar"],["opportunity_name","varchar"],["opportunity_type","varchar"],["account_id","varchar"],["product_family","varchar"],["contract_term_months","bigint"],["sales_motion","varchar"],["lead_source","varchar"],["sales_channel","varchar"],["customer_status","varchar"],["currency","varchar"],["exchange_rate_to_usd","double"],["created_date","date"],["original_close_date","date"],["rep_hierarchy_key","varchar"],["first_snapshot_date","date"],["last_snapshot_date","date"],["snapshot_count","bigint"],["is_opening_pipeline","boolean"],["current_status","varchar"],["actual_closed_date","date"],["latest_acv_usd","double"],["latest_stage_name","varchar"],["created_fiscal_quarter","varchar"],["original_close_fiscal_quarter","varchar"]]},"dim_sales_hierarchy":{"rows":202,"cols":[["hierarchy_key","varchar"],["hierarchy_level","varchar"],["level_num","bigint"],["parent_hierarchy_key","varchar"],["node_name","varchar"],["hierarchy_path","varchar"],["global_key","varchar"],["geo_key","varchar"],["region_key","varchar"],["country_key","varchar"],["manager_key","varchar"],["rep_key","varchar"],["geo","varchar"],["region","varchar"],["country","varchar"],["regional_vp","varchar"],["territory","varchar"],["sales_manager_id","varchar"],["sales_manager_name","varchar"],["sales_manager_id_source","varchar"],["sales_rep_id","varchar"],["sales_rep_name","varchar"],["rep_count","bigint"],["is_leaf","boolean"]]},"dim_snapshot":{"rows":78,"cols":[["snapshot_date","date"],["snapshot_seq","bigint"],["prev_snapshot_date","date"],["fiscal_quarter","varchar"],["quarter_end_date","date"],["seq_in_quarter","bigint"],["snapshots_in_quarter","bigint"],["is_first_in_quarter","boolean"],["is_last_in_quarter","boolean"],["is_latest","boolean"],["days_to_quarter_end","bigint"]]},"dim_stage":{"rows":9,"cols":[["stage_name","varchar"],["stage_order","bigint"],["stage_group","varchar"],["default_probability","bigint"],["is_closed","boolean"],["is_won","boolean"]]},"fct_forecast_submission":{"rows":31512,"cols":[["submission_date","date"],["fiscal_quarter","varchar"],["forecast_horizon","varchar"],["hierarchy_key","varchar"],["hierarchy_level","varchar"],["actuals_to_date_acv_usd","double"],["open_pipeline_acv_usd","double"],["model_forecast_acv_usd","double"],["rollup_forecast_acv_usd","double"],["management_adjustment_acv_usd","double"],["submitted_forecast_acv_usd","double"],["commit_forecast_acv_usd","double"],["best_case_forecast_acv_usd","double"],["expected_future_pipeline_bookings_acv_usd","double"],["submission_seq_in_quarter","bigint"],["submissions_in_quarter","bigint"],["is_first_submission_for_quarter","boolean"],["is_latest_submission_for_quarter","boolean"],["days_to_quarter_end","bigint"],["weeks_to_quarter_end","bigint"]]},"fct_opportunity_outcome":{"rows":18140,"cols":[["opportunity_id","varchar"],["outcome","varchar"],["is_won","boolean"],["actual_closed_date","date"],["close_fiscal_quarter","varchar"],["terminal_snapshot_date","date"],["rep_hierarchy_key","varchar"],["account_id","varchar"],["opportunity_type","varchar"],["product_family","varchar"],["currency","varchar"],["acv_usd","double"],["booking_acv_usd","double"],["last_open_snapshot_date","date"],["last_open_acv_usd","double"],["acv_change_at_close_usd","double"],["last_open_stage_name","varchar"],["last_open_forecast_category","varchar"],["last_open_close_date","date"],["last_open_close_fiscal_quarter","varchar"],["closed_in_expected_quarter","boolean"],["created_date","date"],["original_close_date","date"],["cycle_days","bigint"],["quarters_slipped_vs_original","integer"],["final_close_date_push_count","bigint"],["quarter_slippage_count","bigint"],["loss_reason","varchar"]]},"fct_pipeline_movement":{"rows":189674,"cols":[["snapshot_date","date"],["opportunity_id","varchar"],["rep_hierarchy_key","varchar"],["movement_category","varchar"],["prev_opp_snapshot_date","date"],["prev_row_status","varchar"],["curr_row_status","varchar"],["prev_is_open","boolean"],["curr_is_open","boolean"],["prev_stage_order","bigint"],["curr_stage_order","bigint"],["stage_change","varchar"],["prev_forecast_category","varchar"],["curr_forecast_category","varchar"],["prev_acv_usd","double"],["curr_acv_usd","double"],["acv_delta_usd","double"],["prev_close_date","date"],["curr_close_date","date"],["prev_close_fiscal_quarter","varchar"],["curr_close_fiscal_quarter","varchar"],["close_date_change","varchar"],["close_quarter_change","varchar"],["quarters_moved","bigint"]]},"fct_pipeline_snapshot":{"rows":189674,"cols":[["snapshot_date","date"],["opportunity_id","varchar"],["rep_hierarchy_key","varchar"],["account_id","varchar"],["stage_name","varchar"],["stage_order","bigint"],["forecast_category","varchar"],["probability","bigint"],["row_status","varchar"],["is_open","boolean"],["is_closed","boolean"],["is_won","boolean"],["currency","varchar"],["acv_local","double"],["acv_usd","double"],["weighted_acv_usd","double"],["close_date","date"],["close_fiscal_quarter","varchar"],["quarters_out","integer"],["actual_closed_date","date"],["close_date_push_count","bigint"],["quarter_slippage_count","bigint"],["last_modified_date","date"],["last_stage_change_date","date"],["last_activity_date","date"],["age_days","bigint"],["days_in_stage","bigint"],["days_since_activity","bigint"],["next_step","varchar"],["deal_notes","varchar"],["loss_reason","varchar"]]},"fct_target":{"rows":1616,"cols":[["fiscal_quarter","varchar"],["fiscal_year","bigint"],["hierarchy_key","varchar"],["hierarchy_level","varchar"],["target_acv_usd","double"],["target_basis_as_of_date","date"]]}},"checks":[["referential",20],["keys",14],["baseline",10],["forecast",6],["lifecycle",5],["source",4],["bookings",3],["hierarchy",3],["waterfall",3],["targets",2],["calendar",1],["currency",1],["dates",1]],"passed":73,"built":"2026-12-24T10:31:37","asof":"2026-12-14","bookings":379025800.1099997};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => Number(v).toLocaleString('en-US');
+
+const W = 230, H = 64;
+const T = [
+ {id:'dim_date',x:40,y:24,k:'dim',grain:'One calendar day, 2022–2028',pk:'date',desc:'Fiscal year equals calendar year. Flags snapshot days and counts days to quarter end.'},
+ {id:'dim_snapshot',x:390,y:24,k:'dim',grain:'One fortnightly Monday snapshot (also each forecast submission date)',pk:'snapshot_date',desc:'Sequence number, previous snapshot, position in quarter and the latest-snapshot flag.'},
+ {id:'dim_fiscal_quarter',x:740,y:24,k:'dim',grain:'One fiscal quarter',pk:'fiscal_quarter',desc:'Says whether bookings are complete. 2026-Q4 is In Progress (Provisional) because data ends on 14 Dec 2026.'},
+ {id:'dim_account',x:40,y:170,k:'dim',grain:'One customer or prospect account',pk:'account_id',desc:'Industry, segment, geography and owning rep. Stable across all snapshots.'},
+ {id:'dim_opportunity',x:40,y:300,k:'dim',grain:'One opportunity',pk:'opportunity_id',desc:'Attributes that never change over a deal’s life, plus a lifecycle summary: first and last snapshot, current status, opening-pipeline flag. Also links to the owning rep node.'},
+ {id:'dim_stage',x:40,y:430,k:'dim',grain:'One sales stage',pk:'stage_name',desc:'Stage order (1–7 open, then Won and Lost), group and default probability.'},
+ {id:'dim_currency',x:40,y:560,k:'dim',grain:'One currency',pk:'currency',desc:'One static rate to USD per currency. All commercial measures are reported in USD.'},
+ {id:'fct_pipeline_snapshot',x:390,y:190,k:'fact',grain:'Opportunity × snapshot',pk:'snapshot_date, opportunity_id',add:'Semi-additive. Sum ACV within one snapshot only.',desc:'Every open deal in every fortnightly snapshot, plus each closed deal once, in the snapshot after it closed.'},
+ {id:'fct_pipeline_movement',x:390,y:360,k:'fact',grain:'Opportunity × snapshot, compared with its previous snapshot',pk:'snapshot_date, opportunity_id',add:'Deltas add up within one snapshot interval.',desc:'Built from the pipeline snapshots. Classifies each change: new, pushed out, pulled in, ACV change, stage move, won or lost. Feeds the pipeline waterfall.'},
+ {id:'fct_opportunity_outcome',x:390,y:520,k:'fact',grain:'One closed opportunity',pk:'opportunity_id',add:'Additive. booking_acv_usd is gross bookings, dated by actual close date.',desc:'Built from each deal’s closed row. Keeps the last open close date and ACV, so slippage at close can be measured.'},
+ {id:'dim_sales_hierarchy',x:740,y:360,k:'dim',grain:'One node: Global, Geo, Region, Country, Manager or Rep',pk:'hierarchy_key',desc:'Parent-child tree with flattened ancestor keys, a readable path, cleaned manager IDs, Regional VP and territory.'},
+ {id:'bridge_hierarchy',x:740,y:520,k:'bridge',grain:'Ancestor × descendant, including each node itself',pk:'ancestor_key, descendant_key',desc:'Join a rep-level fact on descendant_key and group by ancestor_key to roll it up to any node.'},
+ {id:'fct_forecast_submission',x:990,y:190,k:'fact',grain:'Submission × forecast quarter × node',pk:'submission_date, fiscal_quarter, hierarchy_key',add:'Actuals, open pipeline and model forecast add up within one level. Submitted, commit, best case, rollup and adjustment are each node’s own call: never add them up.',desc:'78 fortnightly submissions for the current and next quarter at all 202 nodes.'},
+ {id:'fct_target',x:990,y:520,k:'fact',grain:'Fiscal quarter × node',pk:'fiscal_quarter, hierarchy_key',add:'Adds up across nodes of one level. Join on quarter and node only.',desc:'Quarterly ACV targets for 2026 and 2027 at every node.'},
+];
+const byId = Object.fromEntries(T.map(t => [t.id, t]));
+
+// [from, to, join column, optional route points]
+const E = [
+ ['dim_date','dim_snapshot','date'],
+ ['dim_snapshot','dim_fiscal_quarter','fiscal_quarter'],
+ ['dim_opportunity','dim_account','account_id'],
+ ['fct_pipeline_snapshot','dim_snapshot','snapshot_date'],
+ ['fct_pipeline_snapshot','dim_date','close_date'],
+ ['fct_pipeline_snapshot','dim_fiscal_quarter','close_fiscal_quarter'],
+ ['fct_pipeline_snapshot','dim_account','account_id'],
+ ['fct_pipeline_snapshot','dim_opportunity','opportunity_id'],
+ ['fct_pipeline_snapshot','dim_stage','stage_name'],
+ ['fct_pipeline_snapshot','dim_currency','currency'],
+ ['fct_pipeline_snapshot','dim_sales_hierarchy','rep_hierarchy_key'],
+ ['fct_pipeline_movement','dim_snapshot','snapshot_date',[[620,380],[662,380],[662,70],[620,70]]],
+ ['fct_pipeline_movement','dim_opportunity','opportunity_id'],
+ ['fct_pipeline_movement','dim_sales_hierarchy','rep_hierarchy_key'],
+ ['fct_opportunity_outcome','dim_opportunity','opportunity_id'],
+ ['fct_opportunity_outcome','dim_sales_hierarchy','rep_hierarchy_key'],
+ ['fct_opportunity_outcome','dim_fiscal_quarter','close_fiscal_quarter',[[620,540],[702,540],[702,46],[740,46]]],
+ ['fct_forecast_submission','dim_snapshot','submission_date'],
+ ['fct_forecast_submission','dim_fiscal_quarter','fiscal_quarter'],
+ ['fct_forecast_submission','dim_sales_hierarchy','hierarchy_key'],
+ ['fct_target','dim_fiscal_quarter','fiscal_quarter'],
+ ['fct_target','dim_sales_hierarchy','hierarchy_key'],
+ ['bridge_hierarchy','dim_sales_hierarchy','ancestor / descendant'],
+];
+
+const clip = (t, px, py) => {          // point where the line centre->(px,py) leaves box t
+  const cx = t.x + W/2, cy = t.y + H/2, dx = px - cx, dy = py - cy;
+  const s = Math.min(Math.abs((W/2) / (dx || 1e-9)), Math.abs((H/2) / (dy || 1e-9)));
+  return [cx + dx*s, cy + dy*s];
+};
+const edgePts = e => {
+  if (e[3]) return e[3];
+  const a = byId[e[0]], b = byId[e[1]];
+  return [clip(a, b.x+W/2, b.y+H/2), clip(b, a.x+W/2, a.y+H/2)];
+};
+const mid = pts => {
+  if (pts.length === 2) return [(pts[0][0]+pts[1][0])/2, (pts[0][1]+pts[1][1])/2];
+  const i = Math.floor((pts.length-1)/2); return [(pts[i][0]+pts[i+1][0])/2, (pts[i][1]+pts[i+1][1])/2];
+};
+
+const svg = document.getElementById('er');
+const rows = id => D.tables[id]?.rows ?? 0;
+svg.innerHTML =
+  '<text class="zone" x="40" y="146">Opportunity dimensions</text>' +
+  '<text class="zone" x="990" y="166">Plan and forecast</text>' +
+  E.map((e, i) => `<polyline class="edge" data-i="${i}" points="${edgePts(e).map(p => p.join(',')).join(' ')}"/>`).join('') +
+  T.map(t => `<g class="node ${t.k}" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.id)}">
+     <rect x="${t.x}" y="${t.y}" width="${W}" height="${H}" rx="3"/>
+     <text x="${t.x+14}" y="${t.y+27}">${esc(t.id)}</text>
+     <text class="sub" x="${t.x+14}" y="${t.y+48}">${n(rows(t.id))} rows</text></g>`).join('') +
+  E.map((e, i) => { const [x, y] = mid(edgePts(e)); return `<text class="elab" data-i="${i}" x="${x}" y="${y+4}" text-anchor="middle">${esc(e[2])}</text>`; }).join('');
+
+const pick = document.getElementById('pick');
+pick.innerHTML = T.map(t => `<option value="${t.id}">${esc(t.id)}</option>`).join('');
+
+const kindName = {fact:'Fact table', dim:'Dimension', bridge:'Bridge table'};
+const detail = document.getElementById('detail');
+const select = id => {
+  const t = byId[id]; if (!t) return;
+  svg.querySelectorAll('.node').forEach(g => g.classList.toggle('sel', g.dataset.id === id));
+  const mine = new Set();
+  E.forEach((e, i) => { if (e[0] === id || e[1] === id) mine.add(i); });
+  svg.querySelectorAll('.edge,.elab').forEach(el => el.classList.toggle('on', mine.has(+el.dataset.i)));
+  // bring highlighted edges above the others
+  svg.querySelectorAll('.edge.on').forEach(el => svg.insertBefore(el, svg.querySelector('.node')));
+  pick.value = id;
+  const pk = new Set(t.pk.split(',').map(s => s.trim()));
+  const joins = E.filter(e => e[0] === id || e[1] === id).map(e => ({col: e[2], to: e[0] === id ? e[1] : e[0]}));
+  const cols = D.tables[id]?.cols ?? [];
+  detail.innerHTML = `<h3>${esc(id)}</h3>
+    <p class="kind">${kindName[t.k]} · ${n(rows(id))} rows · ${cols.length} columns</p>
+    <p>${esc(t.desc)}</p>
+    <dl><dt>Grain</dt><dd>${esc(t.grain)}</dd><dt>Primary key</dt><dd><code>${esc(t.pk)}</code></dd>
+    ${t.add ? `<dt>Adding up</dt><dd>${esc(t.add)}</dd>` : ''}</dl>
+    <h4>Joins</h4><ul class="joins">${joins.map(j => `<li><button type="button" data-go="${j.to}"><span>${esc(j.to)}</span><code>${esc(j.col)}</code></button></li>`).join('')}</ul>
+    <h4>Columns</h4><ul class="cols">${cols.map(c => `<li class="${pk.has(c[0]) ? 'k' : ''}"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></li>`).join('')}</ul>`;
+};
+svg.addEventListener('click', ev => { const g = ev.target.closest('.node'); if (g) select(g.dataset.id); });
+svg.addEventListener('keydown', ev => { const g = ev.target.closest('.node'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(g.dataset.id); } });
+detail.addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) select(b.dataset.go); });
+pick.addEventListener('change', () => select(pick.value));
+
+const tot = D.checks.reduce((s, c) => s + c[1], 0);
+document.getElementById('figs').innerHTML = [
+  ['14', 'tables'], ['12', 'semantic views'], [n(rows('fct_pipeline_snapshot')), 'pipeline snapshot rows'],
+  ['$' + (D.bookings/1e6).toFixed(1) + 'M', 'gross bookings, 2024–2026'], [D.passed + '/' + tot, 'checks passed', 'ok'],
+].map(f => `<div class="${f[2] || ''}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+
+document.getElementById('steps').innerHTML = [
+  ['Sources', `<b>Excel workbook</b> with ${n(rows('fct_pipeline_snapshot'))} snapshot rows, forecast CSV with ${n(rows('fct_forecast_submission'))} rows, targets CSV with ${n(rows('fct_target'))} rows.`],
+  ['Staging', 'Drops 4 Excel-added columns, renames to <b>Geo / Region / Country</b>, re-keys 3 shared manager IDs.'],
+  ['Star schema', '<b>9 dimensions</b>, 1 hierarchy bridge and <b>5 fact tables</b> in DuckDB, with Parquet copies.'],
+  ['Semantic views', '<b>12 views</b> for bookings, attainment, pipeline, waterfall, forecast calls and accuracy.'],
+  ['Validation', `<b>${tot} checks</b>: keys, lifecycle, rollups, waterfall balance and the audit baseline.`],
+].map(s => `<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+
+const L = [['Global',1],['Geo',3],['Region',8],['Country',13],['Manager',27,1],['Rep',150]];
+document.getElementById('levels').innerHTML = L.map(l =>
+  `<div class="bar ${l[2] ? 'hl' : ''}"><span>${l[0]}</span><div class="t"><i style="width:${Math.max(l[1]/150*100, 1.5)}%"></i></div><em>${l[1]}</em></div>`).join('');
+
+const cmax = Math.max(...D.checks.map(c => c[1]));
+document.getElementById('checks').innerHTML = D.checks.map(c =>
+  `<div class="bar ${c[0] === 'baseline' ? 'hl' : ''}"><span>${esc(c[0][0].toUpperCase() + c[0].slice(1))}</span><div class="t"><i style="width:${c[1]/cmax*100}%"></i></div><em>${c[1]}</em></div>`).join('') +
+  '<p class="note">Red bar: baseline checks, which warn only.</p>';
+
+const A = [
+  ['Pipeline ACV', 'fct_pipeline_snapshot', 'Yes', 'No: one snapshot at a time'],
+  ['Gross bookings', 'fct_opportunity_outcome', 'Yes', 'Yes'],
+  ['Target', 'fct_target', 'Within one level', 'Yes: quarters into years'],
+  ['Actuals, open pipeline, model forecast', 'fct_forecast_submission', 'Within one level', 'No: one submission at a time'],
+  ['Submitted, commit, best case, adjustment', 'fct_forecast_submission', 'No', 'No'],
+];
+document.getElementById('add').innerHTML = A.map(r => `<tr><td>${r[0]}</td><td><code>${r[1]}</code></td>` +
+  r.slice(2).map(v => `<td class="${v.startsWith('No') ? 'no' : ''}">${v}</td>`).join('') + '</tr>').join('');
+
+const V = [
+  ['vw_bookings_rep_quarter', 'Bookings, wins and losses by rep, quarter and deal type'],
+  ['vw_bookings_node_quarter', 'The same rolled up to every node, with win rates'],
+  ['vw_target_attainment', 'Target vs bookings by node and quarter, with a provisional flag'],
+  ['vw_target_attainment_annual', 'Full-year and year-to-date attainment'],
+  ['vw_open_pipeline_rep', 'Open and weighted pipeline by snapshot, rep and close quarter'],
+  ['vw_open_pipeline_node', 'The same rolled up to every node'],
+  ['vw_pipeline_detail', 'Opportunity rows with every dimension attached, for drill-down'],
+  ['vw_pipeline_waterfall', 'Opening to closing pipeline per rep and snapshot interval'],
+  ['vw_pipeline_waterfall_node', 'The waterfall rolled up to every node'],
+  ['vw_forecast_call', 'Each node’s own call, with target, coverage and final bookings'],
+  ['vw_forecast_accuracy', 'Forecast error per call, for complete quarters'],
+  ['vw_forecast_accuracy_summary', 'Error, bias and commit hit-rate by level and weeks to quarter end'],
+];
+document.getElementById('views').innerHTML = V.map(v => `<div><code>${v[0]}</code><p>${v[1]}</p></div>`).join('');
+
+document.getElementById('foot').textContent = `Built ${D.built.replace('T', ' ')} from data as of ${D.asof}. Source: model/output/reviq.duckdb.`;
+
+select('fct_pipeline_snapshot');
+}
+</script>
+</body>
+</html>

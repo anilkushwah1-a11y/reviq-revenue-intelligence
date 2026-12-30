@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#0d6b5c"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f2f6f9"
+textColor = "#1b2733"
+
+[server]
+# Fixed port so RevIQ never shares localhost:8501 with other Streamlit apps.
+port = 8610
+headless = true
+
+[browser]
+gatherUsageStats = false
+serverPort = 8610
